@@ -15,18 +15,46 @@ const CONTACT_EMAIL = "jwanderlingh@wingsarena.com";
 
 const QR_CODE_SRC = `${import.meta.env.BASE_URL}registration_qr.png`;
 
+// Class dates as YYYY-MM-DD. Each date drops off the schedule the day after it happens.
 const scheduleDates = [
-  "Nov. 17, 2026",
-  "Nov. 24, 2026",
-  "Jan. 5, 2027",
-  "Jan. 12, 2027",
-  "Jan. 19, 2027",
-  "Jan. 26, 2027",
-  "Feb. 2, 2027",
-  "Feb. 9, 2027",
-  "Feb. 16, 2027",
-  "Feb. 23, 2027",
+  "2026-11-17",
+  "2026-11-24",
+  "2027-01-05",
+  "2027-01-12",
+  "2027-01-19",
+  "2027-01-26",
+  "2027-02-02",
+  "2027-02-09",
+  "2027-02-16",
+  "2027-02-23",
 ];
+
+const MONTH_LABELS = [
+  "Jan.", "Feb.", "Mar.", "Apr.", "May", "June",
+  "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec.",
+];
+
+function parseScheduleDate(isoDate) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function formatScheduleDate(date) {
+  return `${MONTH_LABELS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+}
+
+function getUpcomingScheduleDates() {
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  return scheduleDates
+    .map(parseScheduleDate)
+    .filter((date) => date >= startOfToday)
+    .map(formatScheduleDate);
+}
+
+// Computed once per page load, using the visitor's local date.
+const upcomingScheduleDates = getUpcomingScheduleDates();
 
 const programHighlights = [
   {
@@ -217,14 +245,20 @@ function App() {
                 className="schedule-dates"
                 data-label="DATES"
               >
-                {scheduleDates.map((date) => (
-                  <span
-                    className="date-pill"
-                    key={date}
-                  >
-                    {date}
+                {upcomingScheduleDates.length > 0 ? (
+                  upcomingScheduleDates.map((date) => (
+                    <span
+                      className="date-pill"
+                      key={date}
+                    >
+                      {date}
+                    </span>
+                  ))
+                ) : (
+                  <span className="date-pill">
+                    New dates coming soon
                   </span>
-                ))}
+                )}
               </div>
             </div>
           </div>
